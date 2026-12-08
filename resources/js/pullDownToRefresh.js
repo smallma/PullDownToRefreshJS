@@ -1,43 +1,27 @@
-function _listenHealthPullDownToRefresh() {
-    document.body.addEventListener('touchstart', function(e) {
-        window.touchY = e.touches[0].screenY;
-        // console.log('start: ' + e.touches[0].screenY);
-    });
+document.addEventListener('DOMContentLoaded', () => {
+    const loadingIcon = document.getElementById('loadingIcon');
+    if (!loadingIcon) return;
 
-    document.body.addEventListener('touchmove', function(e) {
-        var screenY = e.touches[0].screenY;
+    let touchY = null;
 
-        // console.log('e.changedTouches[0]: ' + screenY);
+    document.body.addEventListener('touchstart', (event) => {
+        touchY = event.touches[0]?.screenY ?? null;
+    }, { passive: true });
 
-        if ($('#loadingIcon').hasClass('loading')) {
-            return;
+    document.body.addEventListener('touchmove', (event) => {
+        const screenY = event.touches[0]?.screenY;
+        if (touchY === null || screenY === undefined || loadingIcon.classList.contains('loading')) return;
+
+        if (screenY - touchY > 120 && window.scrollY < 50) {
+            loadingIcon.classList.add('loading');
+            setTimeout(() => loadingIcon.classList.remove('loading'), 2000);
         }
+    }, { passive: true });
 
-        if (window.touchY < screenY) {
-            var moveRange = screenY - window.touchY;
-
-            if (moveRange > 120 && $(window).scrollTop() < 50) {
-                var loadingIcon = $('#loadingIcon');
-                loadingIcon.addClass('loading');
-                // if (typeof callback === 'function') {
-                //     callback(function () {
-                //         loadingIcon.removeClass('loading');
-                //     });
-                // }
-                setTimeout(function () {
-                    loadingIcon.removeClass('loading');
-                }, 2000);
-            }
+    document.body.addEventListener('touchend', () => {
+        touchY = null;
+        if (!loadingIcon.classList.contains('loading')) {
+            loadingIcon.style.top = '-100px';
         }
-    });
-
-    document.body.addEventListener('touchend', function() {
-        if (!$('#loadingIcon').hasClass('loading')) {
-            $('#loadingIcon').css('top', '-100px');
-        }
-    });
-}
-
-$( document ).ready(function() {
-    _listenHealthPullDownToRefresh();
-});
+    }, { passive: true });
+}, { once: true });
